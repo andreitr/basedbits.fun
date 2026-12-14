@@ -16,7 +16,7 @@
  *   npx tsx scripts/backfill-airdrop.ts --execute      # send the missing shares
  *
  * Reads .env.local / .env from the repo root (same loader Next.js uses) and
- * needs: AIRDROP_BOT_PK, NEXT_PUBLIC_ALCHEMY_ID, NEXT_PUBLIC_BB_TOKEN_ADDRESS,
+ * needs: AIRDROP_BOT_PK, ALCHEMY_API_KEY, NEXT_PUBLIC_BB_TOKEN_ADDRESS,
  * NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY.
  */
 
@@ -189,7 +189,7 @@ async function main() {
     requireEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY"),
   );
   const provider = new JsonRpcProvider(
-    `https://base-mainnet.g.alchemy.com/v2/${requireEnv("NEXT_PUBLIC_ALCHEMY_ID")}`,
+    `https://base-mainnet.g.alchemy.com/v2/${requireEnv("ALCHEMY_API_KEY")}`,
     { chainId: 8453, name: "base" },
     { staticNetwork: true },
   );

@@ -1,6 +1,7 @@
 import { BBitsBurnerAbi } from "@/app/lib/abi/BBitsBurner.abi";
 import { getBasePaintRewardsContract } from "@/app/lib/contracts/BasePaintRewards";
 import { postToFarcaster } from "@/app/lib/external/farcaster";
+import { baseRpcUrl } from "@/app/lib/rpcUrls";
 import {
   Contract,
   formatEther,
@@ -21,9 +22,7 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    const provider = new JsonRpcProvider(
-      `https://base-mainnet.g.alchemy.com/v2/${process.env.NEXT_PUBLIC_ALCHEMY_ID}`,
-    );
+    const provider = new JsonRpcProvider(baseRpcUrl);
 
     const signer = new Wallet(process.env.BURNER_BOT_PK as string, provider);
     const burnAmount = parseUnits("0.0002", 18);
