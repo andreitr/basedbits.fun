@@ -8,7 +8,7 @@ import {
 } from "ethers";
 import { Chain, OpenSeaSDK, type OrderV2, type ProtocolData } from "opensea-js";
 
-// Shared OpenSea plumbing for the vault arbitrage bots (bbits-arb, odds-arb): finding
+// OpenSea plumbing for the BBITS vault arbitrage bot (bbits-arb): finding
 // the bot's own collection offers, pricing the floor, and posting/cancelling bids.
 
 // The collection a bot trades: OpenSea's slug for the offer book, and the ERC721
@@ -134,42 +134,6 @@ export const findRestingOffers = async (
 export const restingOfferPriceWei = (order: RestingOffer): bigint =>
   BigInt(parameters(order.protocolData)?.offer?.[0]?.startAmount ?? 0);
 
-// How many NFTs the offer was signed for: the criteria item's amount.
-export const restingOfferQuantity = (order: RestingOffer): bigint => {
-  const units = BigInt(
-    parameters(order.protocolData)?.consideration?.[0]?.startAmount ?? 1,
-  );
-  return units > BigInt(0) ? units : BigInt(1);
-};
-
-// WETH per NFT: the offer amount covers every unit, so divide it back out.
-export const restingOfferUnitPriceWei = (order: RestingOffer): bigint =>
-  restingOfferPriceWei(order) / restingOfferQuantity(order);
-
-/**
- * Units of a multi-unit offer still open to sellers. Seaport tracks partial fills as a
- * fraction (totalFilled / totalSize) of the whole order, so the remaining units are
- * that fraction's complement times the signed quantity. A never-filled order reports
- * totalSize 0.
- */
-export const remainingOfferUnits = async (
-  provider: ContractRunner,
-  order: RestingOffer,
-): Promise<bigint> => {
-  const quantity = restingOfferQuantity(order);
-  if (!order.orderHash) return quantity;
-  const seaport = new Contract(order.protocolAddress, SEAPORT_ABI, provider);
-  const [, isCancelled, totalFilled, totalSize]: [
-    boolean,
-    boolean,
-    bigint,
-    bigint,
-  ] = await seaport.getOrderStatus(order.orderHash);
-  if (isCancelled) return BigInt(0);
-  if (totalSize === BigInt(0)) return quantity;
-  return (quantity * (totalSize - totalFilled)) / totalSize;
-};
-
 export type Floor = {
   listing: Awaited<
     ReturnType<OpenSeaSDK["api"]["getBestListings"]>
@@ -247,7 +211,7 @@ export const findBestFloor = async (
 /**
  * Token ids of `collection` the bot holds.
  *
- * Neither traded collection is ERC721Enumerable, so ids come from OpenSea's account
+ * The traded collection is not ERC721Enumerable, so ids come from OpenSea's account
  * index. That index lags and paginates, so every page is walked and every candidate
  * is re-confirmed on-chain with ownerOf.
  */
